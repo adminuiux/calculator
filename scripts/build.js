@@ -16,6 +16,11 @@ const terser = require('terser');
 const sass = require('sass');
 
 const rootDir = path.resolve(__dirname, '..');
+
+// 0. Auto-sync package name, version, CDN, changelog, and previews before building
+const { syncVersion } = require('./sync-version');
+syncVersion({ pluginDir: rootDir, silent: false });
+
 const srcFile = path.join(rootDir, 'src', 'calculator.js');
 const scssFile = path.join(rootDir, 'src', 'scss', 'calculator.scss');
 const distDir = path.join(rootDir, 'dist');

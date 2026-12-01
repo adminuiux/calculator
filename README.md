@@ -47,13 +47,6 @@ npm install @adminuiux/calculator
 <script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.3/dist/calculator.min.js"></script>
 ```
 
-Or directly from your local repository:
-
-```html
-<link rel="stylesheet" href="path/to/plugins-custom/calculator/dist/calculator.min.css" />
-<script src="path/to/plugins-custom/calculator/dist/calculator.min.js"></script>
-```
-
 ---
 
 ## 🚀 Quick Usage
@@ -96,7 +89,7 @@ console.log(Calculator.tax(100, 0.18)); // 118
 
 ```html
 <!-- Include Calculator Script -->
-<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.2/dist/calculator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.3/dist/calculator.min.js"></script>
 
 <script>
     // Access global namespace
@@ -115,43 +108,43 @@ Add HTML with data attributes. The library automatically detects and binds to `.
 <div class="calculator card shadow-sm" data-calculator-type="basic" data-calculator-output="#orderTotal">
     <div class="card-body">
         <!-- Display Screen -->
-        <div class="calculator-screen bg-dark text-white p-3 rounded-3 mb-3">
+        <div class="calculator-screen bg-dark fg-white p-3 rounded-3 mb-3">
             <p class="calculator-history small opacity-75 font-monospace text-end" data-calc-history>&nbsp;</p>
             <h4 class="calculator-display font-monospace text-end mb-0" data-calc-display>0</h4>
         </div>
 
         <!-- Buttons Grid -->
         <div class="row g-2 mb-2">
-            <div class="col-3"><button type="button" class="btn btn-danger w-100" data-calc-action="clear">C</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-danger w-100" data-calc-action="clear">C</button></div>
             <div class="col-3">
-                <button type="button" class="btn btn-secondary w-100" data-calc-action="backspace"><i class="bi bi-backspace"></i></button>
+                <button type="button" class="btn-solid theme-secondary w-100" data-calc-action="backspace"><i class="bi bi-backspace"></i></button>
             </div>
-            <div class="col-3"><button type="button" class="btn btn-secondary w-100" data-calc-action="percent">%</button></div>
-            <div class="col-3"><button type="button" class="btn btn-primary w-100" data-calc-action="operator" data-val="/">÷</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-secondary w-100" data-calc-action="percent">%</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-primary w-100" data-calc-action="operator" data-val="/">÷</button></div>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="7">7</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="8">8</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="9">9</button></div>
-            <div class="col-3"><button type="button" class="btn btn-primary w-100" data-calc-action="operator" data-val="*">×</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="7">7</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="8">8</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="9">9</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-primary w-100" data-calc-action="operator" data-val="*">×</button></div>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="4">4</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="5">5</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="6">6</button></div>
-            <div class="col-3"><button type="button" class="btn btn-primary w-100" data-calc-action="operator" data-val="-">−</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="4">4</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="5">5</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="6">6</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-primary w-100" data-calc-action="operator" data-val="-">−</button></div>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="1">1</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="2">2</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="3">3</button></div>
-            <div class="col-3"><button type="button" class="btn btn-primary w-100" data-calc-action="operator" data-val="+">+</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="1">1</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="2">2</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="3">3</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-primary w-100" data-calc-action="operator" data-val="+">+</button></div>
         </div>
         <div class="row g-2">
-            <div class="col-3"><button type="button" class="btn btn-secondary w-100" data-calc-action="negate">±</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val="0">0</button></div>
-            <div class="col-3"><button type="button" class="btn btn-solid theme-light w-100" data-calc-action="num" data-val=".">.</button></div>
-            <div class="col-3"><button type="button" class="btn btn-primary w-100" data-calc-action="equals">=</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-secondary w-100" data-calc-action="negate">±</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val="0">0</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-light w-100" data-calc-action="num" data-val=".">.</button></div>
+            <div class="col-3"><button type="button" class="btn-solid theme-primary w-100" data-calc-action="equals">=</button></div>
         </div>
     </div>
 </div>

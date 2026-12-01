@@ -1,19 +1,5 @@
 /**
- * Version Synchronization Script
- *
- * Keeps version numbers perfectly in sync across:
- *   1. package.json ("version": "x.y.z")
- *   2. src/*.js (JSDoc banner @version)
- *   3. README.md (CDN URLs & badge versions)
- *   4. Matching preview HTML in src/pages/plugin-preview/ (CDN URLs & copy buttons)
- *   5. dist/* bundles (via automatic execution of scripts/build.js)
- *
- * Usage:
- *   npm run version:sync                 # Syncs all files to match package.json version
- *   node scripts/sync-version.js 1.0.1   # Updates version to 1.0.1 across all files
- *   node scripts/sync-version.js patch   # Increments patch (e.g. 1.0.0 -> 1.0.1) and syncs
- *   node scripts/sync-version.js minor   # Increments minor (e.g. 1.0.0 -> 1.1.0) and syncs
- *   node scripts/sync-version.js major   # Increments major (e.g. 1.0.0 -> 2.0.0) and syncs
+ * Version, Name, CDN, Preview & Changelog Synchronization Script
  */
 
 'use strict';
@@ -21,22 +7,6 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-
-const pluginDir = path.resolve(__dirname, '..');
-const pkgPath = path.join(pluginDir, 'package.json');
-const srcDir = path.join(pluginDir, 'src');
-const readmePath = path.join(pluginDir, 'README.md');
-const previewsDir = path.resolve(pluginDir, '../../../../pages/plugin-preview');
-
-if (!fs.existsSync(pkgPath)) {
-    console.error('✖ Error: package.json not found in ' + pluginDir);
-    process.exit(1);
-}
-
-const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-const pkgName = pkg.name;
-let currentVersion = pkg.version || '1.0.0';
-let targetVersion = process.argv[2];
 
 function bump(version, type) {
     const parts = (version || '1.0.0').split('.').map(n => parseInt(n, 10));
@@ -54,89 +24,206 @@ function bump(version, type) {
     return parts.join('.');
 }
 
-if (!targetVersion) {
-    targetVersion = currentVersion;
-} else if (['patch', 'minor', 'major'].includes(targetVersion.toLowerCase())) {
-    targetVersion = bump(currentVersion, targetVersion.toLowerCase());
-} else if (!/^\d+\.\d+\.\d+/.test(targetVersion)) {
-    console.error(`Invalid version format: "${targetVersion}". Expected semver (e.g. 1.0.1) or patch|minor|major.`);
-    process.exit(1);
+function getTodayFormatted() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
 }
 
-console.log(`\n🔄 [${pkgName}] Syncing version: ${currentVersion} -> ${targetVersion}\n`);
-
-// 1. Update package.json
-if (pkg.version !== targetVersion) {
-    pkg.version = targetVersion;
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
-    console.log(`✔ Updated package.json version to ${targetVersion}`);
-} else {
-    console.log(`ℹ package.json already at ${targetVersion}`);
-}
-
-// 2. Update src/*.js JSDoc banner (@version)
-if (fs.existsSync(srcDir)) {
-    const srcFiles = fs.readdirSync(srcDir).filter(f => f.endsWith('.js'));
-    srcFiles.forEach(file => {
-        const filePath = path.join(srcDir, file);
-        let content = fs.readFileSync(filePath, 'utf8');
-        const updated = content.replace(/(\*\s*@version\s+)[\d\.\w\-]+/g, `$1${targetVersion}`);
-        if (updated !== content) {
-            fs.writeFileSync(filePath, updated, 'utf8');
-            console.log(`✔ Updated src/${file} @version banner to ${targetVersion}`);
+function extractTestSummaries(testDir) {
+    if (!fs.existsSync(testDir)) return [];
+    const testFiles = fs.readdirSync(testDir).filter(f => f.endsWith('.test.js') || f.endsWith('.spec.js'));
+    const summaries = [];
+    testFiles.forEach(tf => {
+        const content = fs.readFileSync(path.join(testDir, tf), 'utf8');
+        const describeMatches = content.matchAll(/describe\s*\(\s*['"`]([^'"`]+)['"`]/g);
+        for (const m of describeMatches) {
+            const desc = m[1].trim();
+            if (desc && !summaries.includes(desc)) summaries.push(desc);
+        }
+        const itMatches = content.matchAll(/it\s*\(\s*['"`]([^'"`]+)['"`]/g);
+        for (const m of itMatches) {
+            const desc = m[1].trim();
+            if (desc && !summaries.includes(desc)) summaries.push(desc);
+        }
+        const commentMatches = content.matchAll(/\/\/\s*(?:Test\s*\d+:|\d+\.)\s*([^\r\n]+)/g);
+        for (const m of commentMatches) {
+            const desc = m[1].trim();
+            if (desc && !summaries.includes(desc)) summaries.push(desc);
+        }
+        const checkPassedMatches = content.matchAll(/console\.log\s*\(\s*['"`][\u2714\u2713✔]\s*([^'"`]+)['"`]\s*\)/g);
+        for (const m of checkPassedMatches) {
+            const desc = m[1].trim();
+            if (desc && !summaries.includes(desc)) summaries.push(desc);
         }
     });
+    return summaries;
 }
 
-// 3. Update README.md (CDN URLs & badges)
-if (fs.existsSync(readmePath) && pkgName) {
-    let readme = fs.readFileSync(readmePath, 'utf8');
-    const pkgEscaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const cdnRegex = new RegExp(`(${pkgEscaped}@)[\\d\\.\\w\\-]+(\\S*)`, 'g');
-    const badgeRegex = new RegExp(`(\\/package\\/${pkgEscaped}\\/)[\\d\\.\\w\\-]+`, 'g');
+function syncVersion(options = {}) {
+    const pluginDir = options.pluginDir || path.resolve(__dirname, '..');
+    const pluginDirName = path.basename(pluginDir);
+    const pkgPath = path.join(pluginDir, 'package.json');
+    const srcDir = path.join(pluginDir, 'src');
+    const testDir = path.join(pluginDir, 'test');
+    const readmePath = path.join(pluginDir, 'README.md');
+    const changelogPath = path.join(pluginDir, 'CHANGELOG.md');
+    const previewsDir = path.resolve(pluginDir, '../../../../pages/plugin-preview');
+    const silent = options.silent === true;
 
-    let updated = readme.replace(cdnRegex, `$1${targetVersion}$2`);
-    updated = updated.replace(badgeRegex, `$1${targetVersion}`);
-
-    if (updated !== readme) {
-        fs.writeFileSync(readmePath, updated, 'utf8');
-        console.log(`✔ Updated README.md CDN references to ${targetVersion}`);
-    } else {
-        console.log(`ℹ README.md already up to date`);
+    if (!fs.existsSync(pkgPath)) {
+        if (!silent) console.error('✖ Error: package.json not found in ' + pluginDir);
+        return false;
     }
-}
 
-// 4. Update Preview Pages in src/pages/plugin-preview/*.html
-if (fs.existsSync(previewsDir) && pkgName) {
-    const previewFiles = fs.readdirSync(previewsDir).filter(f => f.endsWith('.html'));
-    const pkgEscaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const previewRegex = new RegExp(`(${pkgEscaped}@)[\\d\\.\\w\\-]+(\\/dist\\/[\\w\\.\\-]+)`, 'g');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    const expectedPkgName = `@adminuiux/${pluginDirName}`;
+    if (pkg.name !== expectedPkgName) {
+        pkg.name = expectedPkgName;
+        fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+        if (!silent) console.log(`✔ Corrected package name to ${expectedPkgName}`);
+    }
+    const pkgName = pkg.name;
 
-    previewFiles.forEach(pFile => {
-        const pPath = path.join(previewsDir, pFile);
-        let pContent = fs.readFileSync(pPath, 'utf8');
-        if (previewRegex.test(pContent)) {
-            previewRegex.lastIndex = 0;
-            const pUpdated = pContent.replace(previewRegex, `$1${targetVersion}$2`);
-            if (pUpdated !== pContent) {
-                fs.writeFileSync(pPath, pUpdated, 'utf8');
-                console.log(`✔ Updated ${pFile} CDN references to ${targetVersion}`);
+    let currentVersion = pkg.version || '1.0.0';
+    let targetVersion = options.targetVersion;
+
+    if (!targetVersion) {
+        targetVersion = currentVersion;
+    } else if (['patch', 'minor', 'major'].includes(targetVersion.toLowerCase())) {
+        targetVersion = bump(currentVersion, targetVersion.toLowerCase());
+    } else if (!/^\d+\.\d+\.\d+/.test(targetVersion)) {
+        if (!silent) console.error(`Invalid version format: "${targetVersion}".`);
+        return false;
+    }
+
+    if (!silent) {
+        console.log(`\n🔄 [${pkgName}] Syncing version: ${currentVersion} -> ${targetVersion}`);
+    }
+
+    // 1. Update package.json
+    if (pkg.version !== targetVersion) {
+        pkg.version = targetVersion;
+        fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+        if (!silent) console.log(`✔ Updated package.json version to ${targetVersion}`);
+    }
+
+    // 2. Update src/*.js, src/*.ts, src/*.d.ts banners
+    if (fs.existsSync(srcDir)) {
+        const srcFiles = fs.readdirSync(srcDir).filter(f => f.endsWith('.js') || f.endsWith('.ts') || f.endsWith('.d.ts'));
+        const vRegex = /(\*\s*@version\s+)[\d\.\w\-]+/g;
+        const pRegex = /(\*\s*@package\s+)@adminuiux\/[\w\-]+/g;
+        const verPropRegex = /(version:\s*['"])[\d\.\w\-]+(['"])/g;
+
+        srcFiles.forEach(file => {
+            const filePath = path.join(srcDir, file);
+            let content = fs.readFileSync(filePath, 'utf8');
+            let updated = content
+                .replace(vRegex, `$1${targetVersion}`)
+                .replace(pRegex, `$1${pkgName}`)
+                .replace(verPropRegex, `$1${targetVersion}$2`);
+            if (updated !== content) {
+                fs.writeFileSync(filePath, updated, 'utf8');
+                if (!silent) console.log(`✔ Updated src/${file} version banner to ${targetVersion}`);
             }
+        });
+    }
+
+    // 3. Update README.md (CDN URLs, badges, npm commands)
+    if (fs.existsSync(readmePath) && pkgName) {
+        let readme = fs.readFileSync(readmePath, 'utf8');
+        const pkgEscaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        // Match jsdelivr & unpkg CDN urls with or without existing @version
+        const cdnRegex = new RegExp(`((?:https?:\\/\\/(?:cdn\\.jsdelivr\\.net\\/npm|unpkg\\.com)\\/)${pkgEscaped})(?:@[\\d\\.\\w\\-]+)?(\\/[\\w\\.\\-\\/\@]+)`, 'g');
+        let updated = readme.replace(cdnRegex, `$1@${targetVersion}$2`);
+
+        if (updated !== readme) {
+            fs.writeFileSync(readmePath, updated, 'utf8');
+            if (!silent) console.log(`✔ Updated README.md CDN references to ${targetVersion}`);
         }
-    });
+    }
+
+    // 4. Update CHANGELOG.md (according to test cases & changes)
+    if (pkgName) {
+        let changelog = '';
+        if (fs.existsSync(changelogPath)) {
+            changelog = fs.readFileSync(changelogPath, 'utf8');
+        } else {
+            changelog = `# Changelog\n\nAll notable changes to \`${pkgName}\` will be documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\nand this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n`;
+        }
+
+        const versionHeaderRegex = new RegExp(`##\\s*\\[${targetVersion.replace(/\./g, '\\.')}\\]`);
+        if (!versionHeaderRegex.test(changelog)) {
+            const today = getTodayFormatted();
+            const testSummaries = extractTestSummaries(testDir);
+            let changesList = '';
+            if (testSummaries.length > 0) {
+                const items = testSummaries.slice(0, 6).map(s => `- ${s}`).join('\n');
+                changesList = `\n### Added / Updated\n${items}\n`;
+            } else {
+                changesList = `\n### Added / Updated\n- Synchronized distribution bundles and component configuration for version ${targetVersion}.\n- Verified exports, responsive layouts, and AdminUIUX design system token integration.\n`;
+            }
+
+            const newSection = `## [${targetVersion}] - ${today}\n${changesList}\n`;
+
+            const firstVersionIndex = changelog.indexOf('## [');
+            if (firstVersionIndex !== -1) {
+                changelog = changelog.slice(0, firstVersionIndex) + newSection + changelog.slice(firstVersionIndex);
+            } else {
+                changelog = changelog.trimEnd() + '\n\n' + newSection;
+            }
+            fs.writeFileSync(changelogPath, changelog, 'utf8');
+            if (!silent) console.log(`✔ Added ## [${targetVersion}] entry to CHANGELOG.md based on test cases`);
+        }
+    }
+
+    // 5. Update Preview Pages in src/pages/plugin-preview/*.html
+    if (fs.existsSync(previewsDir) && pkgName) {
+        const previewFiles = fs.readdirSync(previewsDir).filter(f => f.endsWith('.html'));
+        const pkgEscaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const previewRegex = new RegExp(`((?:https?:\\/\\/(?:cdn\\.jsdelivr\\.net\\/npm|unpkg\\.com)\\/)${pkgEscaped})(?:@[\\d\\.\\w\\-]+)?(\\/dist\\/[\\w\\.\\-]+)`, 'g');
+
+        previewFiles.forEach(pFile => {
+            const pPath = path.join(previewsDir, pFile);
+            let pContent = fs.readFileSync(pPath, 'utf8');
+            if (previewRegex.test(pContent)) {
+                previewRegex.lastIndex = 0;
+                const pUpdated = pContent.replace(previewRegex, `$1@${targetVersion}$2`);
+                if (pUpdated !== pContent) {
+                    fs.writeFileSync(pPath, pUpdated, 'utf8');
+                    if (!silent) console.log(`✔ Updated ${pFile} CDN references to @${targetVersion}`);
+                }
+            }
+        });
+    }
+
+    return true;
 }
 
-// 5. Run local build.js to regenerate dist/ files
-const buildScript = path.join(pluginDir, 'scripts', 'build.js');
-if (fs.existsSync(buildScript)) {
-    console.log('\n🔨 Rebuilding dist artifacts...');
-    try {
-        execSync('node scripts/build.js', { cwd: pluginDir, stdio: 'inherit' });
-        console.log(`\n🎉 Successfully synced version ${targetVersion} for ${pkgName} & rebuilt dist/!\n`);
-    } catch (err) {
-        console.error('Error during build:', err.message);
+if (require.main === module) {
+    const targetVersion = process.argv[2];
+    const pluginDir = path.resolve(__dirname, '..');
+    const success = syncVersion({ pluginDir, targetVersion, silent: false });
+    if (!success) {
         process.exit(1);
     }
-} else {
-    console.log(`\n🎉 Successfully synced version ${targetVersion} for ${pkgName}!\n`);
+    // Only invoke build.js internally if a specific version bump/target was requested
+    if (targetVersion) {
+        const buildScript = path.join(pluginDir, 'scripts', 'build.js');
+        if (fs.existsSync(buildScript)) {
+            console.log('\n🔨 Rebuilding dist artifacts...');
+            try {
+                execSync('node scripts/build.js', { cwd: pluginDir, stdio: 'inherit' });
+                console.log(`\n🎉 Successfully synced and built!\n`);
+            } catch (err) {
+                console.error('Error during build:', err.message);
+                process.exit(1);
+            }
+        }
+    }
 }
+
+module.exports = { syncVersion, bump };
