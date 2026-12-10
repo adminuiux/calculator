@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from "@angular/core";
-import { AdminUIUXCalculator } from "../../../../dist/calculator.esm.js";
+import { AdminUIUXCalculator } from "@adminuiux/calculator";
 
 @Component({
     selector: "app-root",
@@ -9,7 +9,7 @@ import { AdminUIUXCalculator } from "../../../../dist/calculator.esm.js";
             <div class="container-fluid">
                 <nav class="navbar" aria-label="Main Navigation">
                     <a class="navbar-brand me-auto" href="https://adminuiux.com" target="_blank" rel="noopener noreferrer">
-                        <img src="../../../../../../images/logo.png" alt="AdminUIUX Logo" class="me-4">
+                        <img src="../../../../../../images/logo.png" alt="AdminUIUX Logo" class="me-4" />
                         <div class="brand-name">
                             <h5 class="mb-0 company-name">Admin<span class="fw-bold">UIUX</span></h5>
                             <p class="tagline opacity-75">Enterprise UIUX</p>
@@ -31,9 +31,7 @@ import { AdminUIUXCalculator } from "../../../../dist/calculator.esm.js";
                     <div class="col-12 lg:col-8">
                         <span class="badge badge-subtle theme-danger mb-2">Angular Demo</span>
                         <h3 class="mb-2">&#64;adminuiux/calculator</h3>
-                        <p class="small fg-secondary mb-0">
-                            Angular standalone component mounting the plugin <code>dist</code> bundle.
-                        </p>
+                        <p class="small fg-secondary mb-0">Angular standalone component mounting the plugin <code>dist</code> bundle.</p>
                     </div>
                 </div>
 
@@ -47,7 +45,9 @@ import { AdminUIUXCalculator } from "../../../../dist/calculator.esm.js";
                                 </div>
                                 <div class="row g-4 mb-3" role="group" aria-label="Calculator controls and operations">
                                     <div class="col-3"><button type="button" class="btn-sm btn-icon btn-solid rounded-circle calculator-btn theme-danger" data-calc-action="clear" title="All Clear" aria-label="Clear all">C</button></div>
-                                    <div class="col-3"><button type="button" class="btn-sm btn-icon btn-solid rounded-circle calculator-btn theme-secondary" data-calc-action="backspace" title="Backspace" aria-label="Backspace"><i class="bi bi-backspace"></i></button></div>
+                                    <div class="col-3">
+                                        <button type="button" class="btn-sm btn-icon btn-solid rounded-circle calculator-btn theme-secondary" data-calc-action="backspace" title="Backspace" aria-label="Backspace"><i class="bi bi-backspace"></i></button>
+                                    </div>
                                     <div class="col-3"><button type="button" class="btn-sm btn-icon btn-solid rounded-circle calculator-btn theme-secondary" data-calc-action="percent" title="Percentage" aria-label="Percentage">%</button></div>
                                     <div class="col-3"><button type="button" class="btn-sm btn-icon btn-solid rounded-circle calculator-btn theme-primary" data-calc-action="operator" data-val="/" title="Divide" aria-label="Divide">÷</button></div>
                                 </div>
