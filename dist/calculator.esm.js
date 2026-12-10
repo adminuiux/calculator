@@ -5,7 +5,7 @@
  * Lightweight, zero-dependency vanilla JavaScript calculator engine & DOM component.
  * Works seamlessly in Browser (direct <script> / CDN), CommonJS (Node.js), and ES Modules.
  *
- * @version 1.0.3
+ * @version 1.0.6
  * @author AdminUIUX (adminuiux.com)
  * @license MIT
  *
@@ -16,24 +16,7 @@
  * - AdminUIUXCalculator: DOM-binding component connecting HTML buttons, displays, outputs & keyboard
  */
 
-if (typeof exports === 'object' && typeof module !== 'undefined') {
-        // CommonJS / Node.js
-        module.exports = factory();
-    } else if (typeof define === 'function' && define.amd) {
-        // AMD
-        define([], factory);
-    } else {
-        // Browser Global / CDN script
-        const exportsObj = factory();
-        global.AdminUIUXCalculator = exportsObj.AdminUIUXCalculator;
-        global.Calculator = exportsObj.Calculator;
-        global.Formatter = exportsObj.Formatter;
-        global.StreamCalculator = exportsObj.StreamCalculator;
-    }
-})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this, function () {
-    'use strict';
-
-    /* ==========================================================================
+/* ==========================================================================
        1. FORMATTER UTILITIES
        ========================================================================== */
     const Formatter = {
@@ -1208,13 +1191,15 @@ if (typeof exports === 'object' && typeof module !== 'undefined') {
             if (typeof document === 'undefined') return;
             if (document.getElementById('adminuiux-calculator-styles')) return;
 
-            // Check if stylesheet link is already attached
             const hasExisting = document.querySelector('link[href*="calculator.css"], link[href*="calculator.min.css"]');
             if (hasExisting) return;
 
+            const cssText = ".calculator{width:100%;position:relative}.calculator .calculator-screen{background-color:var(--theme-base, #0d6efd);border:1px solid var(--theme-border, #dee2e6);border-radius:var(--radius-5, var(--bs-border-radius-lg, 0.5rem));padding:.875rem 1rem;transition:border-color .2s ease,box-shadow .2s ease}.calculator .calculator-screen:focus-within{border-color:var(--theme-base, #0d6efd);box-shadow:0 0 0 .2rem var(--theme-focus-ring, rgba(13, 110, 253, 0.25))}.calculator .calculator-history{min-height:1.25rem;max-height:2.5rem;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;scrollbar-width:none}.calculator .calculator-history::-webkit-scrollbar{display:none}.calculator .calculator-display{min-height:2.25rem;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;scrollbar-width:none}.calculator .calculator-display::-webkit-scrollbar{display:none}.calculator .calculator-btn:active{transform:scale(0.96)}.calculator .calculator-tape{max-height:260px;overflow-y:auto;font-family:var(--bs-font-monospace, var(--font-monospace, monospace));font-size:.8125rem}";
+            if (!cssText || cssText === "__ADMINUIUX_CALCULATOR_CSS__") return;
+
             const style = document.createElement('style');
             style.id = 'adminuiux-calculator-styles';
-            style.textContent = `.calculator{width:100%;position:relative}.calculator .calculator-screen{background-color:var(--theme-bg-subtle,var(--bs-tertiary-bg,var(--bs-body-bg,#f8f9fa)));border:1px solid var(--theme-border,var(--border-color,var(--bs-border-color,#dee2e6)));border-radius:var(--radius-5,var(--bs-border-radius-lg,0.5rem));padding:.875rem 1rem;transition:border-color .2s ease,box-shadow .2s ease}.calculator .calculator-screen:focus-within{border-color:var(--theme-base,var(--primary-base,#0d6efd));box-shadow:0 0 0 .2rem var(--theme-focus-ring,var(--primary-focus-ring,var(--bs-focus-ring-color,rgba(13,110,253,.25))))}.calculator .calculator-history{min-height:1.25rem;max-height:2.5rem;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;scrollbar-width:none}.calculator .calculator-history::-webkit-scrollbar{display:none}.calculator .calculator-display{min-height:2.25rem;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em;scrollbar-width:none}.calculator .calculator-display::-webkit-scrollbar{display:none}.calculator .calculator-btn{min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:500;transition:all .15s ease-in-out;user-select:none;-webkit-user-select:none}.calculator .calculator-btn:active{transform:scale(.96)}.calculator .calculator-btn.calculator-btn-lg{min-height:52px}.calculator .calculator-btn.calculator-btn-sm{min-height:38px;font-size:.8125rem}.calculator .calculator-tape{max-height:260px;overflow-y:auto;font-family:var(--bs-font-monospace,var(--font-monospace,monospace));font-size:.8125rem}`;
+            style.textContent = cssText;
             document.head.appendChild(style);
         }
 

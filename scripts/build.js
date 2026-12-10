@@ -29,11 +29,31 @@ if (!fs.existsSync(distDir)) {
     fs.mkdirSync(distDir, { recursive: true });
 }
 
-// 1. Read main source file and sync version from package.json
+// 1. Compile SCSS to CSS first so latest compressed CSS can be injected into JS bundles
+let minCss = '';
+try {
+    if (fs.existsSync(scssFile)) {
+        const cssResult = sass.compile(scssFile, { style: 'expanded' });
+        fs.writeFileSync(path.join(distDir, 'calculator.css'), cssResult.css, 'utf8');
+        console.log('✔ Built dist/calculator.css (' + cssResult.css.length + ' bytes)');
+
+        const minCssResult = sass.compile(scssFile, { style: 'compressed' });
+        minCss = minCssResult.css.trim();
+        fs.writeFileSync(path.join(distDir, 'calculator.min.css'), minCssResult.css, 'utf8');
+        console.log('✔ Built dist/calculator.min.css (' + minCssResult.css.length + ' bytes)');
+    }
+} catch (cssErr) {
+    console.warn('CSS compile warning:', cssErr.message);
+}
+
+// 2. Read main source file, sync version from package.json, and inject compiled CSS
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 let srcCode = fs.readFileSync(srcFile, 'utf8');
 if (pkg.version) {
     srcCode = srcCode.replace(/(\*\s*@version\s+)[\d\.\w\-]+/g, `$1${pkg.version}`);
+}
+if (minCss) {
+    srcCode = srcCode.replace('"__ADMINUIUX_CALCULATOR_CSS__"', JSON.stringify(minCss));
 }
 
 // 2. Generate dist/calculator.js (Universal UMD)
@@ -45,7 +65,8 @@ function convertUmdToEsm(code) {
     const bannerMatch = code.match(/^(\/\*\*[\s\S]*?\*\/\s*)/);
     const banner = bannerMatch ? bannerMatch[1].trim() + '\n\n' : '';
 
-    const strictIndex = code.indexOf("'use strict';");
+    const factoryIndex = code.indexOf('function ()');
+    const strictIndex = code.indexOf("'use strict';", factoryIndex !== -1 ? factoryIndex : 0);
     const bodyStart = strictIndex !== -1 ? strictIndex + "'use strict';".length : 0;
     const returnIndex = code.lastIndexOf('return {');
 
@@ -84,22 +105,7 @@ if (fs.existsSync(indexSrc)) {
     console.log('✔ Copied dist/index.js');
 }
 
-// 6. Compile SCSS to CSS
-try {
-    if (fs.existsSync(scssFile)) {
-        const cssResult = sass.compile(scssFile, { style: 'expanded' });
-        fs.writeFileSync(path.join(distDir, 'calculator.css'), cssResult.css, 'utf8');
-        console.log('✔ Built dist/calculator.css (' + cssResult.css.length + ' bytes)');
-
-        const minCssResult = sass.compile(scssFile, { style: 'compressed' });
-        fs.writeFileSync(path.join(distDir, 'calculator.min.css'), minCssResult.css, 'utf8');
-        console.log('✔ Built dist/calculator.min.css (' + minCssResult.css.length + ' bytes)');
-    }
-} catch (cssErr) {
-    console.warn('CSS compile warning:', cssErr.message);
-}
-
-// 7. Generate dist/calculator.min.js and source map
+// 6. Generate dist/calculator.min.js and source map
 terser.minify(srcCode, {
     compress: { drop_console: false },
     mangle: true,

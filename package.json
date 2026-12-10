@@ -1,6 +1,6 @@
 {
   "name": "@adminuiux/calculator",
-  "version": "1.0.3",
+  "version": "1.0.6",
   "publishConfig": {
     "access": "public"
   },
@@ -60,5 +60,8 @@
   "bugs": {
     "url": "https://github.com/adminuiux/calculator/issues"
   },
-  "homepage": "https://adminuiux.com/plugin-preview/calculator-plugin-preview.html"
+  "homepage": "https://adminuiux.com/plugin-preview/calculator-plugin-preview.html",
+  "dependencies": {
+    "@adminuiux/calculator": "^1.0.5"
+  }
 }

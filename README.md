@@ -41,10 +41,10 @@ npm install @adminuiux/calculator
 
 ```html
 <!-- Stylesheet -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.3/dist/calculator.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.6/dist/calculator.min.css" />
 
 <!-- Minified Production Build -->
-<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.3/dist/calculator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.6/dist/calculator.min.js"></script>
 ```
 
 ---
@@ -89,7 +89,7 @@ console.log(Calculator.tax(100, 0.18)); // 118
 
 ```html
 <!-- Include Calculator Script -->
-<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.3/dist/calculator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@adminuiux/calculator@1.0.6/dist/calculator.min.js"></script>
 
 <script>
     // Access global namespace
@@ -169,6 +169,63 @@ const calc = AdminUIUXCalculator.init("#myCalculator", {
         console.log("Calculation complete:", result, history);
     },
 });
+```
+
+> **Note on Styles:** `AdminUIUXCalculator` automatically injects its compiled styles into `<head>` when no `calculator.css` / `calculator.min.css` `<link>` tag is present, so framework apps (React/Angular) do not need a separate CSS import.
+
+### React Usage
+
+```jsx
+import { useEffect, useRef } from "react";
+import { AdminUIUXCalculator } from "@adminuiux/calculator";
+
+export function CalculatorWidget() {
+    const calcRef = useRef(null);
+
+    useEffect(() => {
+        if (!calcRef.current) return;
+        const instance = AdminUIUXCalculator.init(calcRef.current);
+        return () => instance?.destroy();
+    }, []);
+
+    return (
+        <section ref={calcRef} className="card calculator" data-calculator-type="basic">
+            {/* Calculator screen and buttons */}
+        </section>
+    );
+}
+```
+
+### Angular Usage
+
+```ts
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from "@angular/core";
+import { AdminUIUXCalculator } from "@adminuiux/calculator";
+
+@Component({
+    selector: "app-calculator",
+    standalone: true,
+    template: `
+        <section #calcRoot class="card calculator" data-calculator-type="basic">
+            <!-- Calculator screen and buttons -->
+        </section>
+    `,
+})
+export class CalculatorComponent implements AfterViewInit, OnDestroy {
+    @ViewChild("calcRoot") calcRoot?: ElementRef<HTMLElement>;
+    private calcInstance: AdminUIUXCalculator | null = null;
+
+    ngAfterViewInit(): void {
+        const el = this.calcRoot?.nativeElement;
+        if (el) {
+            this.calcInstance = AdminUIUXCalculator.init(el);
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.calcInstance?.destroy();
+    }
+}
 ```
 
 ---

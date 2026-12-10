@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.6] - 2026-12-10
+
+### Added / Updated
+
+- Updated style css
+- Injectable style source updates
+- Demo for HTML, React js, Angular js
+
 ## [1.0.3] - 2026-11-07
 
 ### Added / Updated

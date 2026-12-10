@@ -1,0 +1,10 @@
+/* Angular demo layout styles */
+.demo-main {
+    padding-top: calc(var(--adminuiux-header-height, 64px));
+    padding-bottom: 3rem;
+}
+
+.demo-calc-wrapper {
+    max-width: 420px;
+    margin: 0 auto;
+}
